@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Events and News')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('content')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Events &amp; News</h1>
+            <p>What you publish here appears on every candidate's home page.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card fade-in">
+                <h3 class="section-title">Events</h3>
+                <form th:action="@{/admin/events/add}" method="post" class="mb-16">
+                    <div class="form-group"><label for="evTitle">Title</label><input type="text" id="evTitle" name="title" required></div>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="evDate">Date</label><input type="date" id="evDate" name="eventDate" required></div>
+                        <div class="form-group"><label for="evTime">Time</label><input type="text" id="evTime" name="eventTime" placeholder="4:00 PM"></div>
+                    </div>
+                    <div class="form-group"><label for="evMode">Where</label><input type="text" id="evMode" name="mode" value="Online" required></div>
+                    <button type="submit" class="btn btn-primary btn-full">Add event</button>
+                </form>
+                <div class="event-item" th:each="e : ${events}">
+                    <div class="event-date"><small th:text="${e.month}">DEC</small><strong th:text="${e.day}">12</strong></div>
+                    <div style="flex:1;">
+                        <strong th:text="${e.title}">Resume Review</strong>
+                        <div class="meta-row"><span th:text="${e.fullDate}">12 Dec 2026</span> &middot; <span th:text="${e.mode}">Online</span> &middot; <span th:text="${e.time}">4 PM</span></div>
+                    </div>
+                    <form th:action="@{/admin/events/delete/{id}(id=${e.id})}" method="post" onsubmit="return askFirst('Delete this event?')">
+                        <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <h3 class="section-title">Company news</h3>
+                <form th:action="@{/admin/news/add}" method="post" class="mb-16">
+                    <div class="form-grid">
+                        <div class="form-group"><label for="nTag">Tag</label><input type="text" id="nTag" name="tag" value="News" required></div>
+                        <div class="form-group"><label for="nTitle">Headline</label><input type="text" id="nTitle" name="title" required></div>
+                    </div>
+                    <div class="form-group"><label for="nText">Text</label><textarea id="nText" name="text" rows="3" maxlength="1000"></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-full">Publish news</button>
+                </form>
+                <div class="news-item" th:each="n : ${newsItems}">
+                    <span class="badge badge-blue" th:text="${n.tag} + ' · ' + ${n.dateText}">Hiring</span>
+                    <h4 th:text="${n.title}">Headline</h4>
+                    <p th:text="${n.text}">Text</p>
+                    <form th:action="@{/admin/news/delete/{id}(id=${n.id})}" method="post" onsubmit="return askFirst('Delete this news item?')" class="mt-16">
+                        <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

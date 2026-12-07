@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Candidates')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('candidates')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Registered Candidates</h1>
+            <p>Click a name to see the resume, certificates and the score breakdown.</p>
+        </div>
+        <div class="search-box">
+            <input type="text" id="candidateSearchInput" placeholder="Search by name, email, skill or position..." onkeyup="filterCandidateRows()">
+        </div>
+        <div class="card fade-in">
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>ID</th><th>Name</th><th>Position</th><th>Qualification</th><th>Exp</th><th>Certificates</th><th>Resume</th><th>Score</th></tr></thead>
+                    <tbody>
+                        <tr class="candidate-row" th:each="c : ${candidates}">
+                            <td th:text="${c.id}">1</td>
+                            <td>
+                                <a th:href="@{/admin/candidates/{id}(id=${c.id})}"><strong th:text="${c.name}">Aarav</strong></a>
+                                <div class="meta-row" th:text="${c.email} + ' · ' + ${c.phone}">a@b.com</div>
+                                <div class="skill-list"><span class="skill-tag" th:each="s : ${c.skills}" th:text="${s}">Java</span></div>
+                            </td>
+                            <td th:text="${c.position}">Java</td>
+                            <td th:text="${c.qualification}">Diploma</td>
+                            <td th:text="${c.experience} + ' yr'">2 yr</td>
+                            <td>
+                                <span class="badge status-verified" th:text="${c.verifiedCount} + ' verified'">2 verified</span>
+                                <span class="badge status-pending" th:if="${c.pendingCount > 0}" th:text="${c.pendingCount} + ' pending'">1 pending</span>
+                            </td>
+                            <td><span class="badge" th:classappend="${c.hasResume} ? 'badge-green' : 'badge-amber'" th:text="${c.hasResume} ? 'Uploaded' : 'Missing'">Uploaded</span></td>
+                            <td><strong th:text="${c.score}">72</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(candidates)}">No candidates yet.</p>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

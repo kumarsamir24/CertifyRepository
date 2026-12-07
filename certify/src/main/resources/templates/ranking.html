@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ranking')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('ranking')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Ranking &amp; Shortlist</h1>
+            <p>Candidates are ranked by score inside each job. The best ones, as many as the job has vacancies, are shortlisted.</p>
+        </div>
+
+        <form class="search-box" method="get" th:action="@{/ranking}">
+            <select name="position" onchange="this.form.submit()" style="width:100%; padding:13px 18px; border-radius:12px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-main);">
+                <option value="">All jobs</option>
+                <option th:each="j : ${jobs}" th:value="${j.postName}" th:text="${j.postName} + ' (' + ${j.openings} + ' seats)'" th:selected="${j.postName == selected}">Java</option>
+            </select>
+        </form>
+
+        <div class="card fade-in">
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Rank</th><th>Candidate</th><th>Position</th><th>Score</th><th>Seats</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr th:each="r : ${rows}" th:classappend="${r.shortlisted ? 'row-shortlisted ' : ''} + ${r.cutOff ? 'row-cutoff' : ''}">
+                            <td th:text="'#' + ${r.rank}">#1</td>
+                            <td><a th:href="@{/admin/candidates/{id}(id=${r.candidateId})}" th:text="${r.name}">Aarav</a></td>
+                            <td th:text="${r.position}">Java</td>
+                            <td><strong th:text="${r.score}">80</strong></td>
+                            <td th:text="${r.seats}">4</td>
+                            <td><span class="badge" th:classappend="${r.shortlisted} ? 'badge-green' : 'badge-amber'" th:text="${r.shortlisted} ? 'Shortlisted' : 'Waiting'">Shortlisted</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(rows)}">No candidates for this selection.</p>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

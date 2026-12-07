@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Candidate')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('candidates')}"></th:block>
+
+<main>
+    <section class="container">
+        <p class="mb-16"><a th:href="@{/allCandidates}">&larr; All candidates</a></p>
+        <div class="card fade-in mb-16">
+            <div class="profile-head">
+                <div class="avatar" th:text="${#strings.substring(candidate.fullName, 0, 1)}">A</div>
+                <div style="flex:1; min-width:220px;">
+                    <h2 th:text="${candidate.fullName}">Aarav Mehta</h2>
+                    <p class="text-muted" th:text="${candidate.position}">Java Backend Developer</p>
+                </div>
+                <div class="center">
+                    <div class="stat-number" th:text="${score.total} + '/100'">72/100</div>
+                    <span class="badge badge-green" th:if="${rank != null and rank.shortlisted}" th:text="'Shortlisted · rank #' + ${rank.rank}">Shortlisted</span>
+                    <span class="badge badge-amber" th:if="${rank != null and !rank.shortlisted}" th:text="'Rank #' + ${rank.rank}">Rank #7</span>
+                </div>
+            </div>
+            <dl class="detail-list">
+                <dt>Email</dt><dd th:text="${candidate.eMail}">a@b.com</dd>
+                <dt>Phone</dt><dd th:text="${candidate.number}">9876543210</dd>
+                <dt>Qualification</dt><dd th:text="${candidate.qualification}">Diploma</dd>
+                <dt>Experience</dt><dd th:text="${candidate.experience} + ' year(s)'">2</dd>
+                <dt>Profile link</dt>
+                <dd>
+                    <a th:if="${candidate.profileLink != null}" th:href="${candidate.profileLink}" th:text="${candidate.profileLink}" target="_blank" rel="noopener noreferrer">link</a>
+                    <span th:if="${candidate.profileLink == null}" class="text-muted">Not added</span>
+                </dd>
+                <dt>Skills</dt>
+                <dd><div class="skill-list" style="margin-top:0;"><span class="skill-tag" th:each="s : ${candidate.skills}" th:text="${s}">Java</span></div></dd>
+                <dt>Resume</dt>
+                <dd>
+                    <span th:if="${candidate.resumeFileName == null}" class="text-muted">Not uploaded</span>
+                    <span th:if="${candidate.resumeFileName != null}">
+                        <span th:text="${candidate.resumeOriginalName}">resume.pdf</span>
+                        <a class="btn btn-outline btn-small" th:href="@{/admin/candidates/{id}/resume(id=${candidate.id})}">Download</a>
+                        <div class="skill-list"><span class="skill-tag" th:each="s : ${resumeSkillList}" th:text="${s}">Java</span></div>
+                    </span>
+                </dd>
+            </dl>
+        </div>
+
+        <div class="two-col">
+            <div class="card fade-in">
+                <h3 class="section-title">Certificates</h3>
+                <div th:each="c : ${certificates}" style="padding:12px 0; border-bottom:1px solid var(--border);">
+                    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                        <strong th:text="${c.title}">AWS</strong>
+                        <span class="badge" th:classappend="'status-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}">PENDING</span>
+                    </div>
+                    <div class="meta-row"><span th:text="${c.issuer}">AWS</span> &middot; <span th:text="${c.issueYear}">2024</span> &middot; <code th:text="${c.credentialId}">ID</code></div>
+                    <div class="meta-row" th:text="${c.note}">note</div>
+                    <form class="inline-form" th:action="@{/admin/certificates/{id}/status(id=${c.id})}" method="post">
+                        <input type="hidden" name="status" value="VERIFIED">
+                        <button type="submit" class="btn btn-success btn-small">Approve</button>
+                    </form>
+                    <form class="inline-form" th:action="@{/admin/certificates/{id}/status(id=${c.id})}" method="post">
+                        <input type="hidden" name="status" value="REJECTED">
+                        <button type="submit" class="btn btn-danger btn-small">Reject</button>
+                    </form>
+                </div>
+                <p class="empty" th:if="${#lists.isEmpty(certificates)}">No certificates added.</p>
+            </div>
+            <div class="card fade-in">
+                <h3 class="section-title">Score breakdown</h3>
+                <div class="bar-row" th:each="p : ${score.parts}">
+                    <div class="bar-head"><span th:text="${p.label}">Skills</span><span><span th:text="${p.pointsText}">24.0</span> / <span th:text="${p.max}">30</span></span></div>
+                    <div class="bar-track"><div class="bar-fill" th:style="'width:' + ${p.percent} + '%'"></div></div>
+                    <div class="bar-note" th:text="${p.note}">note</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

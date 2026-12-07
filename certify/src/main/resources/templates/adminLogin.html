@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin Login')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('admin')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="card form-card fade-in" style="max-width:440px; margin:40px auto;">
+            <h2 style="margin-bottom:6px; text-align:center;">Admin Panel</h2>
+            <p class="text-muted center mb-16">Hiring team only</p>
+            <p class="form-error" th:if="${error}" th:text="${error}">Wrong admin user name or password.</p>
+            <form th:action="@{/loginadmin}" method="post">
+                <div class="form-group"><label for="username">User name</label><input type="text" id="username" name="username" autocomplete="username" required></div>
+                <div class="form-group">
+                    <label for="password">Password <a href="#" onclick="togglePassword('password', this); return false;" style="float:right; font-size:0.8rem;">Show</a></label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+            </form>
+            <div class="form-footer"><a th:href="@{/loginRegistry}">&larr; Back to candidate login</a></div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

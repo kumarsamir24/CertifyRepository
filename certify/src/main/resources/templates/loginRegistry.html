@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Login')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('login')}"></th:block>
+
+<main>
+    <!-- Welcome pop-up: shown once per browser tab, then the login form is visible -->
+    <div id="welcomeModal" class="modal-backdrop">
+        <div class="card modal-box">
+            <div class="modal-emoji">👋</div>
+            <h2>Welcome to Certify</h2>
+            <p>We have <strong th:text="${totalOpenings != null} ? ${totalOpenings} : 15">15</strong> open positions. Register, add your resume and certificates, and see your score out of 100.</p>
+            <button type="button" class="btn btn-primary btn-full" onclick="closeWelcome()">Get started</button>
+        </div>
+    </div>
+
+    <div class="loginSplit">
+        <div>
+            <section class="hero">
+                <div class="fade-in">
+                    <span class="hero-badge">Career &amp; Talent Portal</span>
+                    <h1>Welcome to <span>Certify</span></h1>
+                    <p>Sign in to see your score and the latest events, or register as a candidate and let your resume and certificates speak for you.</p>
+                    <div class="skill-list">
+                        <span class="skill-tag">Resume check</span>
+                        <span class="skill-tag">Certificate verification</span>
+                        <span class="skill-tag">Score out of 100</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div>
+            <section class="container">
+                <div class="card form-card fade-in">
+                    <h2 style="margin-bottom: 18px; text-align: center;">Account Login</h2>
+                    <p class="form-error" th:if="${error}" th:text="${error}">Invalid email or password.</p>
+                    <form action="/login" th:action="@{/login}" method="post">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" th:value="${enteredEmail}" placeholder="aarav.sharma@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password <a href="#" onclick="togglePassword('password', this); return false;" style="float:right; font-size:0.8rem;">Show</a></label>
+                            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Log In</button>
+                    </form>
+
+                    <div class="form-footer">
+                        New candidate? <a href="/register" th:href="@{/register}">Create an account</a>
+                        <br><br>
+                        Are you an admin? <a href="/admin" th:href="@{/admin}">Go to Admin Panel</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

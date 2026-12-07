@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Add Job')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('jobs')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Post a New Job</h1>
+            <p>Enter the job details to publish it to the Certify Job Board.</p>
+        </div>
+
+        <div class="card form-card fade-in">
+            <p class="form-error" th:if="${error}" th:text="${error}">A job with this title already exists.</p>
+            <!-- No "Job Post ID" box any more: the server picks the next free number. -->
+            <form action="/handleform" th:action="@{/handleform}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="experience">Required Experience (Years)</label>
+                        <input type="number" id="experience" name="experience" min="0" th:value="${form.experience}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="openings">Vacancies (openings)</label>
+                        <input type="number" id="openings" name="openings" min="1" th:value="${form.openings}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="postName">Job Title (Post Name)</label>
+                    <input type="text" id="postName" name="postName" th:value="${form.postName}" placeholder="e.g., Spring Boot Developer" required>
+                </div>
+                <div class="form-group">
+                    <label for="postDesc">Job Description</label>
+                    <textarea id="postDesc" name="postDesc" rows="4" placeholder="Describe the role, responsibilities, and requirements..." th:text="${form.postDesc}" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="skills">Required Skills (Comma-separated)</label>
+                    <input type="text" id="skills" name="skills" th:value="${form.skills != null} ? ${#strings.listJoin(form.skills, ', ')} : ''" placeholder="Java, Spring Boot, MySQL, Docker" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Publish Job Post</button>
+            </form>
+            <div class="form-footer"><a th:href="@{/adminHome}">&larr; Back to Admin Dashboard</a></div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

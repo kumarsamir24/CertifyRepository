@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Score')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('score')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Your Score</h1>
+            <p>How your <strong th:text="${candidate.position}">position</strong> application is rated out of 100.</p>
+        </div>
+
+        <div class="two-col">
+            <div class="card fade-in">
+                <h3 class="section-title">How the score is made</h3>
+                <div class="bar-row" th:each="p : ${score.parts}">
+                    <div class="bar-head"><span th:text="${p.label}">Skills match</span><span><span th:text="${p.pointsText}">24.0</span> / <span th:text="${p.max}">30</span></span></div>
+                    <div class="bar-track"><div class="bar-fill" th:style="'width:' + ${p.percent} + '%'"></div></div>
+                    <div class="bar-note" th:text="${p.note}">Against 5 skills needed</div>
+                </div>
+                <div class="notice">Verified certificates give 5 points each, pending ones 2.5. Skills found inside your resume count fully; skills you only list count half.</div>
+            </div>
+
+            <div>
+                <div class="card stat-card mb-16 fade-in">
+                    <div class="score-ring" th:style="'--pct:' + ${score.total}">
+                        <div class="score-ring-inner"><strong th:text="${score.total}">72</strong><span>out of 100</span></div>
+                    </div>
+                    <div th:if="${rank != null}">
+                        <div class="stat-number" th:text="'#' + ${rank.rank}">#3</div>
+                        <div class="stat-label">of <span th:text="${applicants}">12</span> applicants &middot; <span th:text="${rank.seats}">4</span> seats</div>
+                    </div>
+                    <div class="mt-16">
+                        <span class="badge badge-green" th:if="${rank != null and rank.shortlisted}">You are shortlisted</span>
+                        <span class="badge badge-amber" th:if="${rank == null or !rank.shortlisted}">Not shortlisted yet</span>
+                    </div>
+                </div>
+                <div class="card fade-in">
+                    <h3 class="section-title">Raise your score</h3>
+                    <p class="text-muted">
+                        <a th:href="@{/profile}">Upload a resume</a>, <a th:href="@{/certificates}">add certificates</a> and list the skills your job asks for.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-24 fade-in" th:if="${!#lists.isEmpty(ranking)}">
+            <h3 class="section-title">Ranking for this job (names of other candidates are hidden)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Rank</th><th>Candidate</th><th>Score</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr th:each="r : ${ranking}" th:classappend="${r.shortlisted ? 'row-shortlisted ' : ''} + ${r.cutOff ? 'row-cutoff ' : ''} + ${r.candidateId == candidate.id ? 'row-me' : ''}">
+                            <td th:text="'#' + ${r.rank}">#1</td>
+                            <td th:text="${r.candidateId == candidate.id} ? 'You' : 'Candidate ' + ${r.rank}">You</td>
+                            <td th:text="${r.score}">80</td>
+                            <td><span class="badge" th:classappend="${r.shortlisted} ? 'badge-green' : 'badge-amber'" th:text="${r.shortlisted} ? 'Shortlisted' : 'Waiting'">Shortlisted</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Register')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('register')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Candidate Registration</h1>
+            <p>One short form. You can add your resume and certificates right after you register.</p>
+        </div>
+
+        <div class="card form-card wide fade-in">
+            <p class="form-error" th:if="${error}" th:text="${error}">Enter a valid email address.</p>
+
+            <!-- No "Candidate ID" box any more: the server gives every candidate the next free number. -->
+            <form action="/registerUser" th:action="@{/registerUser}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" name="fullName" th:value="${form.fullName}" placeholder="e.g., Samir Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eMail">Email Address</label>
+                        <input type="email" id="eMail" name="eMail" th:value="${form.eMail}" placeholder="student@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="number">Phone Number</label>
+                        <input type="text" id="number" name="number" th:value="${form.number}" placeholder="9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password <a href="#" onclick="togglePassword('password', this); return false;" style="float:right; font-size:0.8rem;">Show</a></label>
+                        <input type="password" id="password" name="password" minlength="6" placeholder="At least 6 characters" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="position">Position you are applying for</label>
+                        <select id="position" name="position" onchange="showJobSkills()" required>
+                            <option value="">Choose a position</option>
+                            <option th:each="job : ${jobs}" th:value="${job.postName}" th:text="${job.postName}"
+                                    th:attr="data-skills=${#strings.listJoin(job.skills, ',')}"
+                                    th:selected="${form.position == job.postName}">Java Backend Developer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="qualification">Highest qualification</label>
+                        <select id="qualification" name="qualification" required>
+                            <option value="">Choose one</option>
+                            <option th:each="q : ${qualifications}" th:value="${q}" th:text="${q}"
+                                    th:selected="${form.qualification == q}">Diploma</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="experience">Experience (Years)</label>
+                        <input type="number" id="experience" name="experience" min="0" max="40" th:value="${form.experience}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="profileLink">LinkedIn / GitHub link (optional)</label>
+                        <input type="url" id="profileLink" name="profileLink" th:value="${form.profileLink}" placeholder="https://github.com/yourname">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="skills">Your skills (comma separated)</label>
+                    <input type="text" id="skills" name="skills" oninput="markSkillChips()"
+                           th:value="${form.skills != null} ? ${#strings.listJoin(form.skills, ', ')} : ''"
+                           placeholder="Java, Spring Boot, MySQL" required>
+                    <p class="helper-text">Choose a position above and click the skills it asks for.</p>
+                    <div class="chip-row" id="jobSkillChips"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Create my account</button>
+            </form>
+
+            <div class="form-footer">
+                Already registered? <a href="/loginRegistry" th:href="@{/loginRegistry}">Log in</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

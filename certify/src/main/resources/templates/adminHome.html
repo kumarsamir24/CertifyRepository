@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('dashboard')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Hiring Dashboard</h1>
+            <p>Everything about the current hiring round at a glance.</p>
+        </div>
+
+        <div class="stat-grid fade-in">
+            <div class="card stat-card"><div class="stat-number" th:text="${candidateCount}">100</div><div class="stat-label">Candidates registered</div></div>
+            <div class="card stat-card"><div class="stat-number" th:text="${openings}">15</div><div class="stat-label">Open positions in <span th:text="${jobCount}">5</span> jobs</div></div>
+            <div class="card stat-card"><div class="stat-number" th:text="${shortlistedCount}">15</div><div class="stat-label">Currently shortlisted</div></div>
+            <div class="card stat-card"><div class="stat-number" th:text="${pendingCertificates}">4</div><div class="stat-label">Certificates waiting for a check</div></div>
+        </div>
+
+        <div class="two-col">
+            <div class="card fade-in">
+                <h3 class="section-title">Top of the ranking</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Rank</th><th>Name</th><th>Position</th><th>Score</th></tr></thead>
+                        <tbody>
+                            <tr th:each="r : ${topRows}" th:classappend="${r.shortlisted} ? 'row-shortlisted'">
+                                <td th:text="'#' + ${r.rank}">#1</td>
+                                <td><a th:href="@{/admin/candidates/{id}(id=${r.candidateId})}" th:text="${r.name}">Aarav</a></td>
+                                <td th:text="${r.position}">Java</td>
+                                <td th:text="${r.score}">80</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${#lists.isEmpty(topRows)}">No candidates yet.</p>
+                <a th:href="@{/ranking}" class="btn btn-outline btn-small mt-16">Full ranking</a>
+            </div>
+            <div class="card fade-in">
+                <h3 class="section-title">Quick actions</h3>
+                <div class="btn-group" style="flex-direction:column; align-items:stretch;">
+                    <a th:href="@{/addjob}" class="btn btn-primary">Post a new job</a>
+                    <a th:href="@{/allCandidates}" class="btn btn-outline">Review candidates</a>
+                    <a th:href="@{/adminContent}" class="btn btn-outline">Manage events &amp; news</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

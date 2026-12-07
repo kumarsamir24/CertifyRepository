@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('home')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in" style="text-align:left;">
+            <span class="hero-badge" th:text="${candidate.position}">Java Backend Developer</span>
+            <h1>Hello, <span style="color: var(--primary);" th:text="${candidate.fullName}">Aarav</span></h1>
+            <p>Here is where your application stands today.</p>
+        </div>
+
+        <div class="stat-grid fade-in">
+            <a class="card card-hover stat-card" th:href="@{/score}" style="text-decoration:none; color:inherit;">
+                <div class="score-ring" th:style="'--pct:' + ${score.total}">
+                    <div class="score-ring-inner"><strong th:text="${score.total}">72</strong><span>out of 100</span></div>
+                </div>
+                <div class="stat-label">Your score &middot; <span th:text="${score.onTrack} ? 'on track' : 'keep improving'">on track</span></div>
+            </a>
+            <div class="card stat-card">
+                <div class="stat-number" th:text="${rank != null} ? '#' + ${rank.rank} : '-'">#3</div>
+                <div class="stat-label">Your rank among <span th:text="${applicants}">12</span> applicants</div>
+                <div class="mt-16">
+                    <span class="badge badge-green" th:if="${rank != null and rank.shortlisted}">Shortlisted</span>
+                    <span class="badge badge-amber" th:if="${rank == null or !rank.shortlisted}">Not in shortlist yet</span>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-number" th:text="${totalOpenings}">15</div>
+                <div class="stat-label">open positions in <span th:text="${totalJobs}">5</span> jobs</div>
+                <div class="mt-16"><a th:href="@{/allJobs}" class="btn btn-outline btn-small">See jobs</a></div>
+            </div>
+        </div>
+
+        <div class="card mb-16 fade-in">
+            <h3 class="section-title">Your progress</h3>
+            <div class="steps">
+                <div class="step" th:each="s, it : ${steps}" th:classappend="${s.done} ? 'done'">
+                    <span class="step-mark" th:text="${s.done} ? '✓' : ${it.count}">1</span>
+                    <strong th:text="${s.title}">Register</strong>
+                    <p th:text="${s.text}">Your basic details are saved.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <div class="card mb-16 fade-in" th:if="${candidate.resumeFileName == null}">
+                    <h3 class="section-title">Upload your resume</h3>
+                    <p class="text-muted mb-16">A resume is worth 6 points, and skills found inside it count fully.</p>
+                    <form th:action="@{/resume/upload}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="back" value="home">
+                        <input class="file-input" type="file" name="resume" accept=".pdf,.doc,.docx,.txt" required>
+                        <button type="submit" class="btn btn-primary btn-full mt-16">Upload resume</button>
+                    </form>
+                </div>
+
+                <div class="card fade-in">
+                    <h3 class="section-title">Latest company news</h3>
+                    <div class="news-item" th:each="n : ${newsItems}">
+                        <span class="badge badge-blue" th:text="${n.tag} + ' · ' + ${n.dateText}">Hiring · 1 Dec 2026</span>
+                        <h4 th:text="${n.title}">15 vacancies open</h4>
+                        <p th:text="${n.text}">Applications are open.</p>
+                    </div>
+                    <p class="empty" th:if="${#lists.isEmpty(newsItems)}">No news yet.</p>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <h3 class="section-title">Upcoming events</h3>
+                <div class="event-item" th:each="e : ${events}">
+                    <div class="event-date"><small th:text="${e.month}">DEC</small><strong th:text="${e.day}">12</strong></div>
+                    <div>
+                        <strong th:text="${e.title}">Resume Review Clinic</strong>
+                        <div class="meta-row"><span th:text="${e.mode}">Online</span> &middot; <span th:text="${e.time}">4:00 PM</span></div>
+                    </div>
+                </div>
+                <p class="empty" th:if="${#lists.isEmpty(events)}">No upcoming events.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

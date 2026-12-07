@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Job Posts')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('jobs')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Available Job Posts</h1>
+            <p><strong th:text="${totalOpenings}">15</strong> open positions. Filter by title, description, or skill.</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="jobSearchInput" placeholder="Search jobs by title or skill (e.g., Java, React)..." onkeyup="filterJobCards()">
+        </div>
+
+        <div class="grid-3 fade-in">
+            <div class="card card-hover job-card-item" th:each="job : ${jobPosts}">
+                <span class="hero-badge" th:text="'Job #' + ${job.jobPostId}">Job #101</span>
+                <span class="badge badge-green" th:text="${job.openings} + (${job.openings} == 1 ? ' opening' : ' openings')">3 openings</span>
+                <h3 th:text="${job.postName}">Java Backend Developer</h3>
+                <div class="meta-row">
+                    Experience Required: <strong th:text="${job.experience} + ' Year(s)'">2 Year(s)</strong>
+                </div>
+                <p style="color: var(--text-muted); margin: 12px 0;" th:text="${job.postDesc}">Design and develop scalable RESTful APIs.</p>
+                <div class="skill-list">
+                    <span class="skill-tag" th:each="skill : ${job.skills}" th:text="${skill}">Java</span>
+                </div>
+                <div style="margin-top: 18px;">
+                    <!-- Logged-in candidate: apply. Guest: go to login. Admin: no button. -->
+                    <form th:if="${!isAdmin and loggedCandidate != null}" th:action="@{/apply/{id}(id=${job.jobPostId})}" method="post">
+                        <button type="submit" class="btn btn-primary btn-full"
+                                th:text="${loggedCandidate.position == job.postName} ? 'Your current choice' : 'Apply now'"
+                                th:disabled="${loggedCandidate.position == job.postName}">Apply Now</button>
+                    </form>
+                    <a th:if="${!isAdmin and loggedCandidate == null}" th:href="@{/loginRegistry}" class="btn btn-outline btn-full">Log in to apply</a>
+                </div>
+            </div>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(jobPosts)}">No jobs have been posted yet.</p>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

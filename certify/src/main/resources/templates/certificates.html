@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Certificates')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('certificates')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Certificates</h1>
+            <p>Add the credential ID printed on your certificate. We check it straight away.</p>
+        </div>
+
+        <div class="two-col">
+            <div class="card fade-in">
+                <h3 class="section-title">Your certificates</h3>
+                <div th:each="c : ${certificates}" style="padding:14px 0; border-bottom:1px solid var(--border);">
+                    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                        <strong th:text="${c.title}">AWS Solutions Architect</strong>
+                        <span class="badge" th:classappend="'status-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}">VERIFIED</span>
+                    </div>
+                    <div class="meta-row"><span th:text="${c.issuer}">AWS</span> &middot; <span th:text="${c.issueYear}">2024</span> &middot; <code th:text="${c.credentialId}">AWS-2024-SAA7X2</code></div>
+                    <div class="meta-row" th:text="${c.note}">Matched the issuer record.</div>
+                    <form th:action="@{/certificates/remove/{id}(id=${c.id})}" method="post" class="inline-form" onsubmit="return askFirst('Remove this certificate?')">
+                        <button type="submit" class="btn btn-outline btn-small">Remove</button>
+                    </form>
+                </div>
+                <p class="empty" th:if="${#lists.isEmpty(certificates)}">No certificates yet. Add your first one.</p>
+            </div>
+
+            <div>
+                <div class="card fade-in mb-16">
+                    <h3 class="section-title">Add a certificate</h3>
+                    <form th:action="@{/certificates/add}" method="post">
+                        <div class="form-group"><label for="title">Title</label><input type="text" id="title" name="title" placeholder="AWS Solutions Architect Associate" required></div>
+                        <div class="form-group"><label for="issuer">Issued by</label><input type="text" id="issuer" name="issuer" placeholder="Amazon Web Services" required></div>
+                        <div class="form-grid">
+                            <div class="form-group"><label for="credentialId">Credential ID</label><input type="text" id="credentialId" name="credentialId" placeholder="AWS-2024-SAA7X2" required></div>
+                            <div class="form-group"><label for="issueYear">Year</label><input type="number" id="issueYear" name="issueYear" min="1990" th:max="${thisYear}" th:value="${thisYear}" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Verify and add</button>
+                    </form>
+                </div>
+                <div class="card fade-in">
+                    <h3 class="section-title">Try these demo IDs</h3>
+                    <p class="text-muted" style="line-height:1.8;">
+                        <code>AWS-2024-SAA7X2</code> &rarr; verified<br>
+                        <code>GCP-2023-ACE91Q</code> &rarr; verified<br>
+                        <code>ABC-2022-XY12AB</code> &rarr; pending manual check<br>
+                        <code>12345</code> &rarr; rejected
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

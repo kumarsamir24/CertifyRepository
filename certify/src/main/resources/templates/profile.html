@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Profile')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('profile')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="card fade-in mb-16">
+            <div class="profile-head">
+                <div class="avatar" th:text="${#strings.substring(candidate.fullName, 0, 1)}">A</div>
+                <div style="flex:1; min-width:220px;">
+                    <h2 th:text="${candidate.fullName}">Aarav Mehta</h2>
+                    <p class="text-muted" th:text="${candidate.position}">Java Backend Developer</p>
+                </div>
+                <a th:href="@{/score}" class="btn btn-outline">Score: <span th:text="${score.total}">72</span>/100</a>
+            </div>
+            <dl class="detail-list">
+                <dt>Email</dt><dd th:text="${candidate.eMail}">a@b.com</dd>
+                <dt>Phone</dt><dd th:text="${candidate.number}">9876543210</dd>
+                <dt>Qualification</dt><dd th:text="${candidate.qualification}">Diploma</dd>
+                <dt>Experience</dt><dd th:text="${candidate.experience} + ' year(s)'">2 years</dd>
+                <dt>Profile link</dt>
+                <dd>
+                    <a th:if="${candidate.profileLink != null}" th:href="${candidate.profileLink}" th:text="${candidate.profileLink}" target="_blank" rel="noopener noreferrer">link</a>
+                    <span th:if="${candidate.profileLink == null}" class="text-muted">Not added</span>
+                </dd>
+                <dt>Skills</dt>
+                <dd><div class="skill-list" style="margin-top:0;"><span class="skill-tag" th:each="s : ${candidate.skills}" th:text="${s}">Java</span></div></dd>
+            </dl>
+        </div>
+
+        <div class="two-col">
+            <div class="card fade-in">
+                <h3 class="section-title">Edit your details</h3>
+                <form th:action="@{/profile/update}" method="post">
+                    <div class="form-group">
+                        <label for="qualification">Highest qualification</label>
+                        <select id="qualification" name="qualification">
+                            <option th:each="q : ${qualifications}" th:value="${q}" th:text="${q}" th:selected="${candidate.qualification == q}">Diploma</option>
+                            <option th:if="${!qualifications.contains(candidate.qualification)}" th:value="${candidate.qualification}" th:text="${candidate.qualification}" selected>Old value</option>
+                        </select>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="experience">Experience (years)</label>
+                            <input type="number" id="experience" name="experience" min="0" max="40" th:value="${candidate.experience}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileLink">Profile link</label>
+                            <input type="url" id="profileLink" name="profileLink" th:value="${candidate.profileLink}" placeholder="https://github.com/yourname">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="skills">Skills (comma separated)</label>
+                        <input type="text" id="skills" name="skills" th:value="${skillsText}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Save changes</button>
+                </form>
+            </div>
+
+            <div>
+                <div class="card fade-in mb-16">
+                    <h3 class="section-title">Resume</h3>
+                    <div th:if="${candidate.resumeFileName != null}">
+                        <p><strong th:text="${candidate.resumeOriginalName}">resume.pdf</strong></p>
+                        <p class="text-muted" th:text="${candidate.resumeSize != null} ? ${candidate.resumeSize / 1024} + ' KB' : ''">120 KB</p>
+                        <div th:if="${candidate.resumeReadable}" class="mt-16">
+                            <p class="text-muted">Skills found inside:</p>
+                            <div class="skill-list">
+                                <span class="skill-tag" th:each="s : ${resumeSkillList}" th:text="${s}">Java</span>
+                                <span class="text-muted" th:if="${#lists.isEmpty(resumeSkillList)}">none of the job's skills yet</span>
+                            </div>
+                        </div>
+                        <p class="notice mt-16" th:if="${!candidate.resumeReadable}">We could not read the text of this file (use PDF, DOCX or TXT), so skills are not matched from it.</p>
+                        <a th:href="@{/resume/download}" class="btn btn-outline btn-small mt-16">Download</a>
+                    </div>
+                    <p class="text-muted" th:if="${candidate.resumeFileName == null}">No resume yet.</p>
+                    <form th:action="@{/resume/upload}" method="post" enctype="multipart/form-data" class="mt-16">
+                        <input class="file-input" type="file" name="resume" accept=".pdf,.doc,.docx,.txt" required>
+                        <button type="submit" class="btn btn-primary btn-full mt-16" th:text="${candidate.resumeFileName == null} ? 'Upload resume' : 'Replace resume'">Upload resume</button>
+                        <p class="helper-text">PDF, DOCX or TXT, up to 5 MB.</p>
+                    </form>
+                </div>
+
+                <div class="card fade-in">
+                    <h3 class="section-title">Certificates</h3>
+                    <div th:each="c : ${certificates}" style="padding:8px 0; border-bottom:1px solid var(--border);">
+                        <strong th:text="${c.title}">AWS Solutions Architect</strong>
+                        <span class="badge" th:classappend="'status-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}">VERIFIED</span>
+                    </div>
+                    <p class="empty" th:if="${#lists.isEmpty(certificates)}">None added yet.</p>
+                    <a th:href="@{/certificates}" class="btn btn-outline btn-small mt-16">Manage certificates</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

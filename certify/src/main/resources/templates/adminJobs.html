@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Jobs')}"></head>
+<body>
+<th:block th:replace="~{fragments :: navbar('jobs')}"></th:block>
+
+<main>
+    <section class="container">
+        <div class="page-header fade-in">
+            <h1>Job Posts</h1>
+            <p><strong th:text="${totalOpenings}">15</strong> vacancies in total.</p>
+            <a th:href="@{/addjob}" class="btn btn-primary mt-16">+ Post a new job</a>
+        </div>
+        <div class="card fade-in">
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>ID</th><th>Title</th><th>Experience</th><th>Openings</th><th>Skills</th><th></th></tr></thead>
+                    <tbody>
+                        <tr th:each="job : ${jobPosts}">
+                            <td th:text="${job.jobPostId}">1</td>
+                            <td><strong th:text="${job.postName}">Java Backend Developer</strong></td>
+                            <td th:text="${job.experience} + ' yr'">2 yr</td>
+                            <td th:text="${job.openings}">4</td>
+                            <td><div class="skill-list" style="margin-top:0;"><span class="skill-tag" th:each="s : ${job.skills}" th:text="${s}">Java</span></div></td>
+                            <td>
+                                <a class="btn btn-outline btn-small" th:href="@{/ranking(position=${job.postName})}">Ranking</a>
+                                <form class="inline-form" th:action="@{/admin/jobs/delete/{id}(id=${job.jobPostId})}" method="post" onsubmit="return askFirst('Delete this job?')">
+                                    <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(jobPosts)}">No jobs yet.</p>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+</body>
+</html>

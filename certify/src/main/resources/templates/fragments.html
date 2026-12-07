@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Shared pieces used by every page:
+    head(title)    -> <head> with the stylesheet
+    navbar(active) -> top bar. Links change when a candidate or the admin is logged in.
+    footer         -> footer, toast box and the script file
+  Usage in a page:  <th:block th:replace="~{fragments :: navbar('home')}"></th:block>
+-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Certify'">Certify</title>
+    <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="navbar" th:fragment="navbar(active)">
+    <div class="nav-container">
+        <a href="/" th:href="@{/}" class="logo">Certify<span>.</span></a>
+        <button class="menu-toggle" onclick="toggleMobileMenu()">☰</button>
+        <nav class="nav-links" id="navLinks">
+            <!-- Admin is logged in -->
+            <th:block th:if="${isAdmin}">
+                <a th:href="@{/adminHome}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+                <a th:href="@{/adminJobs}" th:classappend="${active == 'jobs'} ? 'active'">Jobs</a>
+                <a th:href="@{/allCandidates}" th:classappend="${active == 'candidates'} ? 'active'">Candidates</a>
+                <a th:href="@{/ranking}" th:classappend="${active == 'ranking'} ? 'active'">Ranking</a>
+                <a th:href="@{/adminContent}" th:classappend="${active == 'content'} ? 'active'">Events &amp; News</a>
+                <a th:href="@{/adminLogout}" class="nav-logout">Log out</a>
+            </th:block>
+            <!-- A candidate is logged in -->
+            <th:block th:if="${!isAdmin and loggedCandidate != null}">
+                <a th:href="@{/home}" th:classappend="${active == 'home'} ? 'active'">Home</a>
+                <a th:href="@{/score}" th:classappend="${active == 'score'} ? 'active'">My Score</a>
+                <a th:href="@{/certificates}" th:classappend="${active == 'certificates'} ? 'active'">Certificates</a>
+                <a th:href="@{/allJobs}" th:classappend="${active == 'jobs'} ? 'active'">Job Posts</a>
+                <a th:href="@{/profile}" th:classappend="${active == 'profile'} ? 'active'">Profile</a>
+                <a th:href="@{/logout}" class="nav-logout">Log out</a>
+            </th:block>
+            <!-- Nobody is logged in -->
+            <th:block th:if="${!isAdmin and loggedCandidate == null}">
+                <a th:href="@{/loginRegistry}" th:classappend="${active == 'login'} ? 'active'">Login</a>
+                <a th:href="@{/register}" th:classappend="${active == 'register'} ? 'active'">Register</a>
+                <a th:href="@{/allJobs}" th:classappend="${active == 'jobs'} ? 'active'">Job Posts</a>
+                <a th:href="@{/admin}" th:classappend="${active == 'admin'} ? 'active'">Admin Panel</a>
+            </th:block>
+        </nav>
+        <div class="nav-right">
+            <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+        </div>
+    </div>
+</header>
+
+<th:block th:fragment="footer">
+    <footer class="footer">
+        <p>&copy; 2026 Certify Career Portal &bull; Spring Boot Minor Project</p>
+    </footer>
+
+    <!-- The server puts a message in "toast" (or "toastError") after an action; script.js shows it. -->
+    <div id="toastBox" class="toast" th:attr="data-message=${toast}, data-error=${toastError}"></div>
+    <script src="../static/js/script.js" th:src="@{/js/script.js}"></script>
+</th:block>
+
+</body>
+</html>
